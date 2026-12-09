@@ -66,11 +66,24 @@ jobs:
           $manifest | ConvertTo-Json -Depth 4 | Set-Content artifacts/source-revisions.json -Encoding utf8
           Write-Host "NEXORA frontend source commit: $sha"
 
+      - name: Verify Windows packaging inputs
+        shell: pwsh
+        run: |
+          $required = @(
+            "workspace/revelacode/apps/nexora/index.html",
+            "workspace/revelacode/apps/nexora/vite.config.js",
+            "src-tauri/icons/icon.ico"
+          )
+          foreach ($path in $required) {
+            if (-not (Test-Path $path -PathType Leaf)) { throw "Required NEXORA packaging input is missing: $path" }
+          }
+
       - name: Install Tauri packaging dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Build Nexora Windows installer
+      - name: Build NEXORA Studio Pro Windows installer
         env:
+          VITE_NEXORA_API_URL: "https://nexora-foundry-api.onrender.com"
           VITE_NEXORA_LOCAL_AGENT: "http://127.0.0.1:8765"
         run: npm run tauri:build
 
