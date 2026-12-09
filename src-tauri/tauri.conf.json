@@ -4,10 +4,10 @@
   "version": "0.1.1",
   "identifier": "com.nexora.foundry",
   "build": {
-    "beforeDevCommand": "npm --prefix workspace/frontend/apps/nexora run dev -- --host 127.0.0.1 --port 5174 --base ./",
+    "beforeDevCommand": "npm --prefix workspace/foundry/apps/web run dev -- --host 127.0.0.1 --port 5174 --base ./",
     "devUrl": "http://127.0.0.1:5174",
-    "beforeBuildCommand": "npm --prefix workspace/frontend/apps/nexora run build -- --base ./",
-    "frontendDist": "../workspace/frontend/public/dev_nexora"
+    "beforeBuildCommand": "npm --prefix workspace/foundry/apps/web run build -- --base ./",
+    "frontendDist": "../workspace/foundry/apps/web/dist"
   },
   "app": {
     "windows": [{
