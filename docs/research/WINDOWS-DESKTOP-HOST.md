@@ -1,6 +1,6 @@
 # NEXORA Studio Pro — Windows desktop host architecture
 
-**Evidence snapshot:** 25 November 2026  
+**Updated:** 9 December 2026  
 **Repository:** `musombi123/Nexora_Windows`
 
 ## 1. Responsibility of this repository
@@ -20,7 +20,7 @@ It does not own the creator-facing React workspace or the Foundry generation eng
 ```text
 Nexora_Windows repository
   +-- src-tauri/ (Tauri configuration + Rust host)
-  +-- .github/workflows/nexora-windows.yml
+  +-- .github/workflows/windows-build.yml
   |
   +--> GitHub Actions checks out:
         RevelaCode-Frontend/apps/nexora
@@ -58,7 +58,7 @@ The host Rust entry uses Tauri's default builder and generated context. Most pro
 
 ## 4. CI behavior
 
-The workflow uses a Windows GitHub Actions runner. It checks out the host and NEXORA frontend source, sets up Node 22 and stable Rust with the Windows MSVC target, installs each repository's dependencies, builds the NEXORA Vite workspace, builds the Tauri host and uploads the NSIS installer and manifest.
+The workflow uses a Windows GitHub Actions runner. It checks out this packaging host and the canonical `musombi123/RevelaCode-Frontend` repository, installs the root lockfile dependencies, and builds `apps/nexora` with a relative asset base for the desktop shell. Tauri packages the resulting `public/dev_nexora` directory and uploads the NSIS installer plus a manifest containing both source revisions.
 
 A CI artifact means the workflow produced an installer file. It does not establish that the installer is code-signed, accepted by Microsoft Store, installed on a clean customer device or passed an end-user acceptance test.
 
@@ -80,7 +80,7 @@ The current workflow does not configure a paid signing service and does not clai
 
 ## 6. Versioning issue to reconcile
 
-At the evidence snapshot, `src-tauri/tauri.conf.json` says version 0.1.1 while the host root `package.json` and Cargo package each declare 0.1.0. These are separate metadata locations and should be reconciled into a single release-version policy before publishing installers. Do not assume they are automatically synchronized.
+The Tauri configuration, host root `package.json`, and Cargo package are aligned at version `0.1.1` for this build line. Update all three together when preparing a new desktop release.
 
 ## 7. Related implementation sources
 
