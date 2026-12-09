@@ -7,8 +7,8 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
-      foundry_ref:
-        description: Branch, tag, or commit of Procedural-Game-Foundry
+      frontend_ref:
+        description: Branch, tag, or commit of RevelaCode-Frontend
         required: true
         default: main
         type: string
@@ -28,12 +28,12 @@ jobs:
       - name: Checkout Windows packaging host
         uses: actions/checkout@v4
 
-      - name: Checkout the existing Nexora Foundry source
+      - name: Checkout the canonical NEXORA Studio frontend
         uses: actions/checkout@v4
         with:
-          repository: musombi123/Procedural-Game-Foundry
-          ref: ${{ inputs.foundry_ref || 'main' }}
-          path: workspace/foundry
+          repository: musombi123/RevelaCode-Frontend
+          ref: ${{ inputs.frontend_ref || 'main' }}
+          path: workspace/revelacode
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -45,26 +45,26 @@ jobs:
         with:
           targets: x86_64-pc-windows-msvc
 
-      - name: Install Foundry web dependencies
+      - name: Install locked RevelaCode and NEXORA frontend dependencies
         shell: pwsh
-        run: npm --prefix workspace/foundry/apps/web install --no-audit --no-fund
+        run: npm ci --prefix workspace/revelacode
 
       - name: Record exact source revision
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force artifacts | Out-Null
-          $sha = (git -C workspace/foundry rev-parse HEAD).Trim()
+          $sha = (git -C workspace/revelacode rev-parse HEAD).Trim()
           $manifest = [ordered]@{
-            product = "Nexora Foundry"
-            source_repository = "musombi123/Procedural-Game-Foundry"
-            source_ref = "${{ inputs.foundry_ref || 'main' }}"
+            product = "NEXORA Studio Pro"
+            source_repository = "musombi123/RevelaCode-Frontend"
+            source_ref = "${{ inputs.frontend_ref || 'main' }}"
             source_commit = $sha
             packaging_repository = "musombi123/Nexora_Windows"
             packaging_commit = "${{ github.sha }}"
             build_target = "windows-x64-nsis"
           }
           $manifest | ConvertTo-Json -Depth 4 | Set-Content artifacts/source-revisions.json -Encoding utf8
-          Write-Host "Foundry source commit: $sha"
+          Write-Host "NEXORA frontend source commit: $sha"
 
       - name: Install Tauri packaging dependencies
         run: npm install --no-audit --no-fund
