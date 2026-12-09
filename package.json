@@ -1,7 +1,7 @@
 {
   "name": "nexora-windows",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Nexora Foundry Windows desktop packaging host",
   "scripts": {
     "tauri": "tauri",
